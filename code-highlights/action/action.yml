@@ -1,0 +1,58 @@
+name: CodeMagellan agent gate
+description: 'Flags pull requests that give an AI agent a risky tool with no human approval step, comments in plain words and uploads SARIF.'
+branding:
+  icon: shield
+  color: blue
+inputs:
+  base:
+    description: 'Ref to compare against. Defaults to the pull request base branch; empty on a push, which checks the whole repo.'
+    default: ''
+  comment:
+    description: 'Post (and keep up to date) one comment on the pull request. Needs `pull-requests: write`.'
+    default: 'true'
+  sarif:
+    description: 'Upload surface and agents findings to GitHub code scanning. Needs `security-events: write` and `actions: read`.'
+    default: 'true'
+  fail:
+    description: 'Fail the job when a risky tool is found.'
+    default: 'true'
+  token:
+    description: 'Token used for the comment.'
+    default: ${{ github.token }}
+outputs:
+  risky:
+    description: 'Number of agent risks with no human approval step.'
+    value: ${{ steps.gate.outputs.risky }}
+  sarif:
+    description: 'Path of the SARIF file.'
+    value: ${{ steps.gate.outputs.sarif }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v5
+      with:
+        node-version: 22
+        package-manager-cache: false # the caller's package.json does not decide what runs here
+    - name: Build CodeMagellan
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: npm ci --no-audit --no-fund && npm run build
+    - id: gate
+      name: Check agent tools
+      shell: bash
+      env:
+        INPUT_BASE: ${{ inputs.base }}
+        INPUT_COMMENT: ${{ inputs.comment }}
+        INPUT_TOKEN: ${{ inputs.token }}
+      run: node "${{ github.action_path }}/scripts/action/run.mjs"
+    - if: inputs.sarif == 'true'
+      uses: github/codeql-action/upload-sarif@v4
+      continue-on-error: true
+      with:
+        sarif_file: ${{ steps.gate.outputs.sarif }}
+        category: codemagellan
+    - if: inputs.fail == 'true' && steps.gate.outputs.risky != '0'
+      shell: bash
+      run: |
+        echo "::error::CodeMagellan: ${{ steps.gate.outputs.risky }} agent risk(s) with no human approval step"
+        exit 1

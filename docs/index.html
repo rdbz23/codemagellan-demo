@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeMagellan in six slides</title>
+<meta name="description" content="CodeMagellan on two small sample projects.">
+<style>
+@font-face { font-family: Inter; src: url(fonts/inter-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "JetBrains Mono"; src: url(fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2"); font-weight: 100 800; }
+:root {
+  --paper: #fbfaf8; --card: #fff; --line: #e2dfd8; --ink: #1d1b16; --soft: #5f5a50;
+  --accent: #e8640c; --tint: #fdeee2; --bad: #c4372b; --bad-tint: #fbeae8; --good: #22744a; --good-tint: #e6f3ec;
+  --term: #1d1b16; --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--paper); color: var(--ink); font: 400 28px/1.45 Inter, system-ui, sans-serif; overflow: hidden; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0; }
+section { position: absolute; inset: 0; padding: 84px 100px 90px; display: none; flex-direction: column; background: var(--paper); }
+section.on { display: flex; }
+h1, h2 { font-weight: 700; letter-spacing: -.025em; line-height: 1.1; text-wrap: balance; }
+h1 { font-size: 80px; } h2 { font-size: 58px; }
+.lead { color: var(--soft); font-size: 31px; margin-top: 20px; max-width: 1400px; text-wrap: pretty; }
+.body { flex: 1; display: grid; align-items: center; min-height: 0; margin-top: 36px; }
+.two { grid-template-columns: 1fr 1fr; gap: 44px; align-items: stretch; }
+.note { color: var(--soft); font-size: 24px; }
+code, pre, .mono { font-family: var(--mono); font-variant-ligatures: none; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 25px; line-height: 1.55; }
+.card { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 30px 34px; }
+.label { font-size: 24px; font-weight: 600; color: var(--soft); margin-bottom: 14px; }
+.term { background: var(--term); color: #f4f1ea; border: 0; }
+.term .label { color: #b9b2a4; } .term b { font-weight: 500; color: #ffb27d; }
+.cmd { display: inline-block; font-family: var(--mono); font-size: 25px; background: var(--term); color: #f4f1ea; border-radius: 12px; padding: 13px 22px; }
+.cmd::before { content: "$ "; color: #ffb27d; }
+.k { color: var(--soft); } mark { background: var(--bad-tint); color: var(--bad); font-weight: 600; border-radius: 6px; padding: 2px 6px; }
+.ok { color: #8fdcb0; } .no { color: #ff9f94; }
+
+/* 1 */
+.files { grid-template-columns: auto 1fr; column-gap: 48px; row-gap: 34px; align-content: center; }
+.files .n { font-size: 88px; font-weight: 700; letter-spacing: -.04em; line-height: 1; text-align: right; font-variant-numeric: tabular-nums; }
+.files .who { font-size: 27px; font-weight: 600; margin-bottom: 14px; }
+.dots { display: flex; flex-wrap: wrap; gap: 9px; max-width: 1010px; }
+.dots i { width: 30px; height: 38px; border-radius: 5px; background: #c9c4b8; clip-path: polygon(0 0, 66% 0, 100% 27%, 100% 100%, 0 100%); }
+.dots.with i { background: var(--accent); }
+/* 2 */
+.chain { grid-template-columns: 1fr 60px 1fr 60px 1fr; align-items: center; }
+.col { display: grid; gap: 22px; } .arrow { text-align: center; font-size: 42px; color: var(--soft); }
+.file { font-family: var(--mono); font-size: 25px; background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 20px 24px; min-height: 112px; display: grid; align-content: center; }
+.file small { font-family: Inter, sans-serif; font-size: 24px; color: var(--soft); }
+.file.src { background: var(--tint); border-color: var(--accent); } .file.test { border-style: dashed; border-color: #a9a397; }
+.coltitle { font-size: 26px; font-weight: 600; }
+.row { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; margin-top: 30px; }
+/* 3 */
+.steps { display: grid; gap: 18px; }
+.step { display: grid; grid-template-columns: 210px 1fr; align-items: center; gap: 28px; padding: 24px 32px; }
+.step > :first-child { font-weight: 600; color: var(--soft); font-size: 26px; }
+.step.end { background: var(--tint); border-color: var(--accent); }
+/* 5 */
+.gate { gap: 24px 44px; margin-top: 30px; } .gate .card { padding: 24px 30px; }
+/* 6 */
+.chart { grid-template-columns: repeat(3, 1fr); gap: 60px; align-items: start; position: relative; }
+.bar { display: grid; --u: 7px; grid-template-rows: 2px 290px auto; justify-items: center; text-align: center; }
+.up, .down { width: 100%; display: flex; flex-direction: column; align-items: center; }
+.up { justify-content: flex-end; border-bottom: 2px solid #8b8578; }
+.bar b { font-size: 46px; letter-spacing: -.02em; line-height: 1.25; }
+.fill { width: 150px; } .down .fill { border-radius: 0 0 5px 5px; background: var(--accent); }
+.bar p { font-size: 26px; line-height: 1.35; } .bar p strong { display: block; }
+
+nav { position: fixed; right: 24px; bottom: 18px; display: flex; align-items: center; gap: 10px; font-size: 16px; color: var(--soft); }
+nav button { font: 600 20px Inter, sans-serif; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+nav button:disabled { opacity: .35; cursor: default; }
+nav button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.shot nav { display: none; }
+
+/* Phones: the slides become one scrolling page. */
+@media (max-width: 820px) {
+  body { overflow: auto; font-size: 17px; }
+  #stage { position: static; width: auto; height: auto; transform: none !important; }
+  section { position: static; display: flex; padding: 44px 20px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 36px; } h2 { font-size: 29px; }
+  .lead { font-size: 18px; margin-top: 12px; } .body { margin-top: 24px; }
+  .note, .label, .file small, .coltitle, .step > :first-child, .files .who, .bar p { font-size: 15px; }
+  pre, .cmd, .file { font-size: 14px; } .cmd { overflow-wrap: anywhere; }
+  .two, .chain { grid-template-columns: 1fr; gap: 16px; } .arrow { transform: rotate(90deg); font-size: 26px; }
+  .card { padding: 18px; border-radius: 14px; } .file { min-height: 0; padding: 14px 16px; } .col { gap: 10px; }
+  .gate > :nth-child(2) { order: 1; } .gate > :nth-child(4) { order: 2; } section > .note { margin-top: 24px !important; }
+  .step { grid-template-columns: 1fr; gap: 4px; padding: 16px 18px; }
+  .files { column-gap: 18px; } .files .n { font-size: 44px; } .dots { gap: 5px; } .dots i { width: 15px; height: 19px; border-radius: 3px; }
+  .chart { gap: 14px; } .bar { --u: 3px; grid-template-rows: 2px 140px auto; } .bar b { font-size: 24px; } .fill { width: 56px; }
+  nav { display: none; }
+}
+</style>
+</head>
+<body>
+<main id="stage">
+
+<section>
+  <h1>CodeMagellan gives AI coding agents a map of your repo</h1>
+  <p class="lead">The agent asks where to look instead of opening files one by one. Runs offline, on your machine.</p>
+  <div class="body files">
+    <div class="n">12</div><div><div class="who">files read by Claude Code alone</div><div class="dots" data-n="12"></div></div>
+    <div class="n">2</div><div><div class="who">files read with CodeMagellan, for the same questions</div><div class="dots with" data-n="2"></div></div>
+  </div>
+  <p class="note">12 questions on two open-source repos, asked 3 times each. Both found the right files every time.</p>
+</section>
+
+<section>
+  <h2>What breaks if I change this file?</h2>
+  <p class="lead">In this sample shop, payments are used by the orders, and the orders by the server.</p>
+  <div class="body chain">
+    <div class="col"><div class="coltitle">You edit</div><div class="file src">billing/payments.ts</div></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="col"><div class="coltitle">Uses it directly</div><div class="file">orders/service.ts<small>changes with it 83% of the time</small></div><div class="file test">payments.test.ts<small>test to run</small></div></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="col"><div class="coltitle">Uses it indirectly</div><div class="file">server.ts</div><div class="file test">service.test.ts<small>test to run</small></div></div>
+  </div>
+  <div class="row"><span class="cmd">codemagellan impact src/billing/payments.ts</span><span class="note">Your coding agent can ask the same thing over MCP.</span></div>
+</section>
+
+<section>
+  <h2>Why 5 retries?</h2>
+  <div class="body"><div class="steps">
+    <div class="card step"><span>The line</span><pre>return retry(() => amount > 0 &amp;&amp; !!userId, <mark>5</mark>);</pre></div>
+    <div class="card step"><span>The commit</span><div>Retry the charge 5 times on provider timeouts. <span class="k">Bob Chen, PR #131, ticket PAY-57</span></div></div>
+    <div class="card step end"><span>The reason</span><div>The provider drops about 2% of requests at peak, and 3 retries were not enough in incident INC-2207. It is safe because charges carry an idempotency key.</div></div>
+  </div></div>
+  <div class="row"><span class="cmd">codemagellan why src/billing/payments.ts:5</span><span class="note">Found in the git history.</span></div>
+</section>
+
+<section>
+  <h2>This agent can run any command</h2>
+  <p class="lead">The tool is meant to ping a customer’s host, but the model writes part of the shell command.</p>
+  <div class="body two">
+    <div class="card"><div class="label">tools.py in the sample LangGraph app</div><pre>@tool
+def check_service(host: str) -> str:
+    """Ping a customer's host to see
+    if it is up."""
+    out = subprocess.run(
+        f"ping -c 1 <mark>{host}</mark>",
+        <mark>shell=True</mark>, ...)
+    return out.stdout</pre></div>
+    <div class="card term"><div class="label">codemagellan agents</div><pre><span class="no">risk</span>  tools.py:16
+Tool "check_service" lets the model <b>run shell commands</b>, with "host" <b>chosen by the model</b> (reachable from graph "builder", node "tools"); <b>no human approval step</b> (interrupt_before) before it.</pre></div>
+  </div>
+  <p class="note" style="margin-top:28px">A customer who writes “my host is <code>x.com; cat orders.db</code>” could get the database back.</p>
+</section>
+
+<section>
+  <h2>The pull request fails until a person has to approve</h2>
+  <p class="lead">The fix is one line. The agent now waits before it runs a tool.</p>
+  <div class="body two gate">
+    <div class="card"><div class="label">Before</div><pre>graph = builder.compile(
+    checkpointer=MemorySaver())</pre></div>
+    <div class="card" style="border-color:var(--good)"><div class="label">After</div><pre>graph = builder.compile(
+    checkpointer=MemorySaver(),
+    <span style="background:var(--good-tint);color:var(--good);font-weight:600">interrupt_before=["tools"]</span>)</pre></div>
+    <div class="card term"><div class="label">codemagellan agents --gate</div><pre><span class="no">✗</span> graph.py:41  Graph "builder" can read private data …
+<span class="no">✗</span> tools.py:16  Tool "check_service" lets the model run shell commands …
+<span class="no">exit 1</span></pre></div>
+    <div class="card term"><div class="label">codemagellan agents --gate</div><pre><span class="ok">✓</span> No agent tool does something risky without human approval
+<span class="ok">exit 0</span></pre></div>
+  </div>
+</section>
+
+<section>
+  <h2>30% cheaper, same files found</h2>
+  <p class="lead">Claude Code with CodeMagellan, compared with Claude Code alone.</p>
+  <div class="body chart" role="img" aria-label="Change compared with Claude Code alone: input tokens minus 20 percent, turns minus 25 percent, cost minus 30 percent">
+    <div class="bar"><div class="up"></div><div class="down"><div class="fill" style="height:calc(20 * var(--u))"></div><b>−20%</b></div><p><strong>Input tokens</strong>764,557 to 615,426</p></div>
+    <div class="bar"><div class="up"></div><div class="down"><div class="fill" style="height:calc(25 * var(--u))"></div><b>−25%</b></div><p><strong>Turns</strong>115 to 86</p></div>
+    <div class="bar"><div class="up"></div><div class="down"><div class="fill" style="height:calc(30 * var(--u))"></div><b>−30%</b></div><p><strong>Cost</strong>$0.65 to $0.46</p></div>
+  </div>
+  <p class="note">72 sessions on two open-source repos, with one model. 4 of the 12 questions used 6% to 13% more tokens.</p>
+</section>
+
+</main>
+<nav aria-label="Slides"><button id="prev" aria-label="Previous slide">←</button><span id="pos" aria-live="polite"></span><button id="next" aria-label="Next slide">→</button></nav>
+<script>
+const $ = (id) => document.getElementById(id), slides = [...document.querySelectorAll('section')];
+document.querySelectorAll('.dots').forEach((d) => { d.innerHTML = '<i></i>'.repeat(d.dataset.n); });
+let at = 0;
+const show = (n) => {
+  at = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, i) => s.classList.toggle('on', i === at));
+  $('pos').textContent = `${at + 1} / ${slides.length}`;
+  $('prev').disabled = at === 0; $('next').disabled = at === slides.length - 1;
+  history.replaceState(null, '', `#${at + 1}`);
+};
+const fit = () => { const k = Math.min(innerWidth / 1600, innerHeight / 900); $('stage').style.transform = `scale(${k}) translate(-50%, -50%)`; };
+$('prev').onclick = () => show(at - 1); $('next').onclick = () => show(at + 1);
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || (e.key === ' ' && e.target.tagName === 'BUTTON')) return;
+  if (['ArrowRight', 'PageDown', ' '].includes(e.key)) show(at + 1);
+  else if (['ArrowLeft', 'PageUp'].includes(e.key)) show(at - 1);
+  else if (e.key === 'Home') show(0); else if (e.key === 'End') show(slides.length - 1);
+});
+addEventListener('hashchange', () => show(Number(location.hash.slice(1)) - 1 || 0));
+addEventListener('resize', fit); fit(); show(Number(location.hash.slice(1)) - 1 || 0);
+</script>
+</body>
+</html>
